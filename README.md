@@ -5,6 +5,8 @@ Simulador educativo interactivo de Rosas de Maurer — **HTML5 Canvas 2D, cero d
 
 **Demo en vivo:** https://amurlaniakea.github.io/maurer-rose-lab/
 
+![Maurer Rose Lab — captura del simulador](docs/screenshot.png)
+
 ## ¿Cómo funciona?
 
 La Rosa de Maurer no es la curva polar r = sin(n·θ) en sí, sino el **camino que deja al recorrerla a pasos constantes**: se fijan 361 vértices (θ = 0°, 1°, …, 360°) y se unen con segmentos rectos. Como el paso angular (1°) y la frecuencia n no suelen ser conmensurables con el periodo, los segmentos se van desfasando y tejen una red simétrica de "hilos" entre la curva y el centro. Cambiar n o el paso d reordena esos hilos sin tocar la curva base: la geometría que ves es interferencia entre dos ritmos.
