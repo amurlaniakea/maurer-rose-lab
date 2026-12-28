@@ -1,0 +1,1531 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com> -->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maurer Rose Lab — Simulador Geométrico Interactivo</title>
+  <style>
+    :root {
+      --bg-app: #07080c;
+      --bg-panel: rgba(14, 17, 26, 0.78);
+      --bg-card: rgba(24, 29, 43, 0.65);
+      --bg-input: rgba(10, 13, 20, 0.9);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(34, 211, 238, 0.42);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #22d3ee;
+      --accent-magenta: #f472b6;
+      --accent-gold: #fbbf24;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --canvas-bg: #07080c;
+      --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #eef2f7;
+      --bg-panel: rgba(255, 255, 255, 0.86);
+      --bg-card: rgba(241, 245, 249, 0.85);
+      --bg-input: #ffffff;
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --border-accent: rgba(2, 132, 199, 0.4);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-cyan: #0284c7;
+      --accent-magenta: #db2777;
+      --accent-gold: #d97706;
+      --accent-green: #16a34a;
+      --accent-red: #dc2626;
+      --canvas-bg: #f8fafc;
+      --shadow-glass: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.75rem 1.25rem;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: radial-gradient(circle at 30% 30%, rgba(34, 211, 238, 0.28), rgba(244, 114, 182, 0.22));
+      border: 1px solid var(--border-accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .repo-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      text-decoration: none;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .lang-group {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.32rem 0.62rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent-cyan);
+      color: #041017;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.1rem 1.25rem 1.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 430px);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Canvas Stage */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .canvas-card {
+      position: relative;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-hud-top {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      right: 0.85rem;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan);
+    }
+
+    .hud-dot.running {
+      background: var(--accent-magenta);
+      box-shadow: 0 0 12px var(--accent-magenta);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 70vh;
+      min-height: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    canvas#maurerCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-hud-bottom {
+      padding: 0.75rem 1rem;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .petal-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .petal-badge {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: rgba(244, 114, 182, 0.14);
+      color: var(--accent-magenta);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      white-space: nowrap;
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+
+    .control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .num-input {
+      width: 78px;
+      padding: 0.32rem 0.5rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .num-input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid #07080c;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.65);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Presets */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 0.45rem;
+    }
+
+    .preset-btn {
+      padding: 0.48rem 0.55rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .preset-btn.active {
+      background: rgba(34, 211, 238, 0.15);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Color Modes */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+    }
+
+    .mode-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn.active {
+      border-color: var(--accent-magenta);
+      background: rgba(244, 114, 182, 0.14);
+    }
+
+    .swatch {
+      width: 44px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .swatch-neon {
+      background: linear-gradient(90deg, #22d3ee, #f472b6);
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+    }
+
+    .swatch-rainbow {
+      background: linear-gradient(90deg, #ef4444, #eab308, #22c55e, #3b82f6, #a855f7);
+    }
+
+    .swatch-fire {
+      background: linear-gradient(90deg, #fef08a, #f59e0b, #dc2626);
+    }
+
+    /* Switches */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-switch {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(148, 163, 184, 0.3);
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider-switch::before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .slider-switch {
+      background-color: var(--accent-cyan);
+    }
+
+    .switch input:checked + .slider-switch::before {
+      transform: translateX(20px);
+    }
+
+    .two-col-sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .mini-label {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .btn-primary, .btn-secondary {
+      padding: 0.68rem 0.85rem;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(244, 114, 182, 0.22));
+      color: var(--text-primary);
+    }
+
+    .btn-primary:hover {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-magenta);
+      transform: translateY(-1px);
+    }
+
+    /* Pedagogical Note */
+    details.didactic-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 0.95rem 1.15rem;
+    }
+
+    details.didactic-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--accent-cyan);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.didactic-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .didactic-content {
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .formula-strip {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      overflow-x: auto;
+    }
+
+    /* Toast */
+    .toast-banner {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 50;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--accent-cyan);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-glass);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    .app-footer {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem 1.75rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .motto {
+      font-style: italic;
+      color: var(--text-primary);
+    }
+
+    .signature-link {
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .sig-mago {
+      color: var(--accent-green);
+    }
+
+    .sig-spain {
+      color: var(--accent-red);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--accent-cyan);">
+            <circle cx="12" cy="12" r="9" stroke-opacity="0.35"></circle>
+            <path d="M12 3 C16 9, 16 15, 12 21 C8 15, 8 9, 12 3 Z"></path>
+            <path d="M3 12 C9 8, 15 8, 21 12 C15 16, 9 16, 3 12 Z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <span data-i18n="appTitle">Maurer Rose Lab</span>
+            <a class="repo-pill" href="https://github.com/amurlaniakea/maurer-rose-lab" target="_blank" rel="noopener noreferrer">amurlaniakea/maurer-rose-lab</a>
+          </div>
+          <div class="brand-subtitle">r = sin(n·θ) · θ = k·d° · k ∈ [0, 360]</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="lang-group" role="group" aria-label="Language selector">
+          <button type="button" class="lang-btn active" data-lang="es">ES</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="fr">FR</button>
+        </div>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle theme">
+          <span id="themeIcon">☀️</span>
+          <span id="themeText" data-i18n="themeLight">Modo Claro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: High-DPI Canvas & Pedagogical Note -->
+    <section class="stage-column">
+      <div class="canvas-card">
+        <div class="canvas-hud-top">
+          <div class="hud-pill">
+            <span id="statusDot" class="hud-dot"></span>
+            <span id="liveParamsHud">n = 6 | d = 71.0°</span>
+          </div>
+          <div class="hud-pill" id="traceProgressHud">k = 360 / 360</div>
+        </div>
+
+        <div class="canvas-wrapper" id="canvasContainer">
+          <canvas id="maurerCanvas"></canvas>
+        </div>
+
+        <div class="canvas-hud-bottom">
+          <div class="petal-indicator">
+            <span class="petal-badge" id="petalCountBadge">12 pétalos</span>
+            <span id="petalExplanation">n = 6 es par → la rosa polar base tiene 2n = 12 pétalos exteriores.</span>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);" id="closureInfo">
+            mcd(d, 360) = 1 → 360 vértices únicos
+          </div>
+        </div>
+      </div>
+
+      <details class="didactic-box" open>
+        <summary>
+          <span data-i18n="didacticTitle">📐 Fundamento Matemático y Didáctico (P. M. Maurer, 1987)</span>
+          <span style="font-family: var(--font-mono); font-size: 0.78rem;">▼</span>
+        </summary>
+        <div class="didactic-content">
+          <p data-i18n="didacticP1">
+            Introducidas por Peter M. Maurer en <em>The American Mathematical Monthly</em> (Vol. 94, N.º 7, 1987, pp. 631–645, DOI: 10.1080/00029890.1987.12000699), las Rosas de Maurer se construyen muestreando una curva rodonea continua <strong>r = sin(n·θ)</strong> en 361 pasos angulares discretos <strong>θₖ = k·d°</strong> (k = 0, 1, …, 360) y uniendo puntos consecutivos mediante segmentos rectos.
+          </p>
+          <div class="formula-strip">
+            θₖ = k · d · (π / 180) &nbsp;|&nbsp; rₖ = sin(n · θₖ) &nbsp;|&nbsp; xₖ = rₖ · cos(θₖ), &nbsp; yₖ = rₖ · sin(θₖ)
+          </div>
+          <p data-i18n="didacticP2">
+            <strong>¿Por qué cambian los pétalos según la paridad de n?</strong> Cuando <em>n</em> es impar, el intervalo θ ∈ [0, π] recorre los <em>n</em> pétalos completos y el tramo [π, 2π] los superpone exactamente. Cuando <em>n</em> es par, se requiere el giro completo [0, 2π], generando exactamente <strong>2n</strong> pétalos simétricos.
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Right Column: Controls -->
+    <aside class="controls-panel">
+      <!-- Parameters -->
+      <div class="section-card">
+        <div class="section-title">
+          <span data-i18n="secParams">Parámetros Geométricos</span>
+          <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">n ∈ [1,20] · d ∈ [1,359]</span>
+        </div>
+
+        <div class="control-row">
+          <div class="control-header">
+            <label for="paramNRange" data-i18n="labelN">Frecuencia angular (n)</label>
+            <input type="number" id="paramNInput" class="num-input" min="1" max="20" step="1" value="6" />
+          </div>
+          <input type="range" id="paramNRange" min="1" max="20" step="1" value="6" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-header">
+            <label for="paramDRange" data-i18n="labelD">Ángulo de salto (d°)</label>
+            <input type="number" id="paramDInput" class="num-input" min="1" max="359" step="0.1" value="71" />
+          </div>
+          <input type="range" id="paramDRange" min="1" max="359" step="0.1" value="71" />
+        </div>
+      </div>
+
+      <!-- Classic Presets -->
+      <div class="section-card">
+        <div class="section-title">
+          <span data-i18n="secPresets">Combinaciones Clásicas</span>
+        </div>
+        <div class="presets-grid" id="presetsContainer">
+          <button type="button" class="preset-btn" data-n="2" data-d="39">n=2, d=39°</button>
+          <button type="button" class="preset-btn" data-n="5" data-d="97">n=5, d=97°</button>
+          <button type="button" class="preset-btn active" data-n="6" data-d="71">n=6, d=71°</button>
+          <button type="button" class="preset-btn" data-n="7" data-d="19">n=7, d=19°</button>
+          <button type="button" class="preset-btn" data-n="12" data-d="137.5">n=12, d=137.5°</button>
+        </div>
+      </div>
+
+      <!-- Visual Styles & Layers -->
+      <div class="section-card">
+        <div class="section-title">
+          <span data-i18n="secVisuals">Renderizado y Modos de Color</span>
+        </div>
+
+        <div class="mode-grid" id="colorModesGroup">
+          <button type="button" class="mode-btn active" data-mode="neon">
+            <span data-i18n="modeNeon">Neón Cian/Magenta</span>
+            <span class="swatch swatch-neon"></span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="rainbow">
+            <span data-i18n="modeRainbow">Espectro Arcoíris</span>
+            <span class="swatch swatch-rainbow"></span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="fire">
+            <span data-i18n="modeFire">Fuego / Dorado</span>
+            <span class="swatch swatch-fire"></span>
+          </button>
+        </div>
+
+        <div class="toggle-row" style="margin-top: 0.25rem;">
+          <label for="showBaseRose" data-i18n="labelBaseRose">Mostrar curva polar base r = sin(n·θ)</label>
+          <label class="switch">
+            <input type="checkbox" id="showBaseRose" checked />
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+
+        <div class="two-col-sliders">
+          <div class="control-row">
+            <div class="mini-label">
+              <span data-i18n="labelWidth">Grosor</span>
+              <span id="widthValLabel">1.0px</span>
+            </div>
+            <input type="range" id="lineWidthRange" min="0.5" max="2.5" step="0.1" value="1.0" />
+          </div>
+          <div class="control-row">
+            <div class="mini-label">
+              <span data-i18n="labelOpacity">Opacidad</span>
+              <span id="opacityValLabel">75%</span>
+            </div>
+            <input type="range" id="lineOpacityRange" min="0.15" max="1" step="0.05" value="0.75" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Animations & Export -->
+      <div class="section-card">
+        <div class="section-title">
+          <span data-i18n="secMotion">Animación y Exportación</span>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div data-i18n="labelHypnotic">Evolución Hipnótica</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted);" data-i18n="subHypnotic">Δd = +0.02°/fotograma + rotación suave</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="hypnoticToggle" />
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+
+        <div class="action-buttons">
+          <button type="button" id="traceBtn" class="btn-primary">
+            <span>▶</span>
+            <span id="traceBtnLabel" data-i18n="btnTrace">Trazar línea por línea</span>
+          </button>
+          <button type="button" id="exportBtn" class="btn-secondary">
+            <span>⬇</span>
+            <span data-i18n="btnExport">Exportar PNG</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="app-footer">
+    <div class="motto" data-i18n="motto">«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»</div>
+    <div class="footer-links">
+      <a href="https://github.com/amurlaniakea/maurer-rose-lab" target="_blank" rel="noopener noreferrer" data-i18n="sourceCode">Código fuente en GitHub</a>
+      <span>·</span>
+      <span>AGPL-3.0-or-later · Pedro Sordo Martínez</span>
+      <span>·</span>
+      <a class="signature-link" href="https://dev.to/magopredator" target="_blank" rel="noopener noreferrer">
+        <span class="sig-mago">MagoPredator</span>
+        <span class="sig-spain">SPAIN</span>
+      </a>
+    </div>
+  </footer>
+
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==========================================================================
+       * 1. TRILINGUAL DICTIONARY (ES / EN / FR)
+       * ========================================================================== */
+      const I18N = {
+        es: {
+          appTitle: "Maurer Rose Lab",
+          themeLight: "Modo Claro",
+          themeDark: "Modo Oscuro",
+          secParams: "Parámetros Geométricos",
+          labelN: "Frecuencia angular (n)",
+          labelD: "Ángulo de salto (d°)",
+          secPresets: "Combinaciones Clásicas",
+          secVisuals: "Renderizado y Modos de Color",
+          modeNeon: "Neón Cian/Magenta",
+          modeRainbow: "Espectro Arcoíris",
+          modeFire: "Fuego / Dorado",
+          labelBaseRose: "Mostrar curva polar base r = sin(n·θ)",
+          labelWidth: "Grosor",
+          labelOpacity: "Opacidad",
+          secMotion: "Animación y Exportación",
+          labelHypnotic: "Evolución Hipnótica",
+          subHypnotic: "Δd = +0.02°/fotograma + rotación suave",
+          btnTrace: "Trazar línea por línea",
+          btnStopTrace: "Detener trazado",
+          btnExport: "Exportar PNG",
+          didacticTitle: "📐 Fundamento Matemático y Didáctico (P. M. Maurer, 1987)",
+          didacticP1: "Introducidas por Peter M. Maurer en The American Mathematical Monthly (Vol. 94, N.º 7, 1987, pp. 631–645, DOI: 10.1080/00029890.1987.12000699), las Rosas de Maurer se construyen muestreando una curva rodonea continua r = sin(n·θ) en 361 pasos angulares discretos θₖ = k·d° (k = 0, 1, …, 360) y uniendo puntos consecutivos mediante segmentos rectos.",
+          didacticP2: "¿Por qué cambian los pétalos según la paridad de n? Cuando n es impar, el intervalo θ ∈ [0, π] recorre los n pétalos completos y el tramo [π, 2π] los superpone exactamente. Cuando n es par, se requiere el giro completo [0, 2π], generando exactamente 2n pétalos simétricos.",
+          motto: "«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»",
+          sourceCode: "Código fuente en GitHub",
+          petalsBadge: (count) => `${count} ${count === 1 ? "pétalo" : "pétalos"}`,
+          petalsOdd: (n) => `n = ${n} es impar → la curva base tiene n = ${n} pétalos exteriores.`,
+          petalsEven: (n) => `n = ${n} es par → la curva base tiene 2n = ${2 * n} pétalos exteriores.`,
+          closureText: (gcd, vertices) => `mcd(d, 360) = ${gcd} → ${vertices} vértices únicos`,
+          closureDecimal: "d decimal → órbita abierta de 361 nodos",
+          toastExported: "Imagen PNG de alta resolución descargada."
+        },
+        en: {
+          appTitle: "Maurer Rose Lab",
+          themeLight: "Light Mode",
+          themeDark: "Dark Mode",
+          secParams: "Geometric Parameters",
+          labelN: "Angular frequency (n)",
+          labelD: "Step angle (d°)",
+          secPresets: "Classic Presets",
+          secVisuals: "Rendering & Color Modes",
+          modeNeon: "Neon Cyan/Magenta",
+          modeRainbow: "Rainbow Spectrum",
+          modeFire: "Fire / Gold",
+          labelBaseRose: "Show smooth polar curve r = sin(n·θ)",
+          labelWidth: "Stroke",
+          labelOpacity: "Opacity",
+          secMotion: "Animation & Export",
+          labelHypnotic: "Hypnotic Evolution",
+          subHypnotic: "Δd = +0.02°/frame + gentle rotation",
+          btnTrace: "Trace line by line",
+          btnStopTrace: "Stop trace",
+          btnExport: "Export PNG",
+          didacticTitle: "📐 Mathematical & Pedagogical Foundation (P. M. Maurer, 1987)",
+          didacticP1: "Introduced by Peter M. Maurer in The American Mathematical Monthly (Vol. 94, No. 7, 1987, pp. 631–645, DOI: 10.1080/00029890.1987.12000699), Maurer Roses are constructed by sampling a continuous rhodonea curve r = sin(n·θ) at 361 discrete angular steps θₖ = k·d° (k = 0, 1, …, 360) and connecting consecutive points with straight line segments.",
+          didacticP2: "Why does petal count depend on the parity of n? When n is odd, θ ∈ [0, π] traces all n petals and [π, 2π] overlaps them identically. When n is even, the full [0, 2π] cycle is required, producing exactly 2n symmetrical outer petals.",
+          motto: "«Technosphere at the service of the Biosphere.» — «Peace Is The Way.»",
+          sourceCode: "GitHub Source Code",
+          petalsBadge: (count) => `${count} ${count === 1 ? "petal" : "petals"}`,
+          petalsOdd: (n) => `n = ${n} is odd → the base polar curve has n = ${n} outer petals.`,
+          petalsEven: (n) => `n = ${n} is even → the base polar curve has 2n = ${2 * n} outer petals.`,
+          closureText: (gcd, vertices) => `gcd(d, 360) = ${gcd} → ${vertices} unique vertices`,
+          closureDecimal: "decimal d → open 361-node polygonal path",
+          toastExported: "High-resolution PNG image downloaded."
+        },
+        fr: {
+          appTitle: "Maurer Rose Lab",
+          themeLight: "Mode Clair",
+          themeDark: "Mode Sombre",
+          secParams: "Paramètres Géométriques",
+          labelN: "Fréquence angulaire (n)",
+          labelD: "Angle de pas (d°)",
+          secPresets: "Combinaisons Classiques",
+          secVisuals: "Rendu et Modes de Couleur",
+          modeNeon: "Néon Cyan/Magenta",
+          modeRainbow: "Spectre Arc-en-ciel",
+          modeFire: "Feu / Doré",
+          labelBaseRose: "Afficher la courbe polaire r = sin(n·θ)",
+          labelWidth: "Épaisseur",
+          labelOpacity: "Opacité",
+          secMotion: "Animation et Exportation",
+          labelHypnotic: "Évolution Hypnotique",
+          subHypnotic: "Δd = +0.02°/image + rotation douce",
+          btnTrace: "Tracer ligne par ligne",
+          btnStopTrace: "Arrêter le tracé",
+          btnExport: "Exporter PNG",
+          didacticTitle: "📐 Fondement Mathématique et Pédagogique (P. M. Maurer, 1987)",
+          didacticP1: "Introduites par Peter M. Maurer dans The American Mathematical Monthly (Vol. 94, n° 7, 1987, pp. 631–645, DOI: 10.1080/00029890.1987.12000699), les roses de Maurer sont construites en échantillonnant une courbe rhodonée continue r = sin(n·θ) sur 361 pas angulaires discrets θₖ = k·d° (k = 0, 1, …, 360) reliés par des segments droits.",
+          didacticP2: "Pourquoi le nombre de pétales dépend-il de la parité de n ? Lorsque n est impair, θ ∈ [0, π] parcourt les n pétales et [π, 2π] les recouvre. Lorsque n est pair, le cycle complet [0, 2π] génère exactement 2n pétales symétriques.",
+          motto: "«La Technosphère au service de la Biosphère.» — «La Paix Est Le Chemin.»",
+          sourceCode: "Code source sur GitHub",
+          petalsBadge: (count) => `${count} ${count === 1 ? "pétale" : "pétales"}`,
+          petalsOdd: (n) => `n = ${n} est impair → la courbe polaire possède n = ${n} pétales extérieurs.`,
+          petalsEven: (n) => `n = ${n} est pair → la courbe polaire possède 2n = ${2 * n} pétales extérieurs.`,
+          closureText: (gcd, vertices) => `pgcd(d, 360) = ${gcd} → ${vertices} sommets uniques`,
+          closureDecimal: "d décimal → parcours polygonal ouvert à 361 nœuds",
+          toastExported: "Image PNG haute résolution téléchargée."
+        }
+      };
+
+      /* ==========================================================================
+       * 2. APPLICATION STATE
+       * ========================================================================== */
+      const state = {
+        lang: "es",
+        theme: "dark",
+        n: 6,
+        d: 71,
+        colorMode: "neon",
+        showBaseRose: true,
+        lineWidth: 1.0,
+        lineOpacity: 0.75,
+        hypnotic: false,
+        rotationOffset: 0,
+        tracing: false,
+        traceMaxK: 360,
+        traceProgress: 360,
+        rafId: null
+      };
+
+      /* ==========================================================================
+       * 3. DOM REFERENCES
+       * ========================================================================== */
+      const canvas = document.getElementById("maurerCanvas");
+      const ctx = canvas.getContext("2d");
+      const canvasContainer = document.getElementById("canvasContainer");
+
+      const paramNRange = document.getElementById("paramNRange");
+      const paramNInput = document.getElementById("paramNInput");
+      const paramDRange = document.getElementById("paramDRange");
+      const paramDInput = document.getElementById("paramDInput");
+
+      const lineWidthRange = document.getElementById("lineWidthRange");
+      const lineOpacityRange = document.getElementById("lineOpacityRange");
+      const widthValLabel = document.getElementById("widthValLabel");
+      const opacityValLabel = document.getElementById("opacityValLabel");
+
+      const showBaseRoseCheckbox = document.getElementById("showBaseRose");
+      const hypnoticToggle = document.getElementById("hypnoticToggle");
+      const traceBtn = document.getElementById("traceBtn");
+      const traceBtnLabel = document.getElementById("traceBtnLabel");
+      const exportBtn = document.getElementById("exportBtn");
+
+      const liveParamsHud = document.getElementById("liveParamsHud");
+      const traceProgressHud = document.getElementById("traceProgressHud");
+      const statusDot = document.getElementById("statusDot");
+      const petalCountBadge = document.getElementById("petalCountBadge");
+      const petalExplanation = document.getElementById("petalExplanation");
+      const closureInfo = document.getElementById("closureInfo");
+      const toastBanner = document.getElementById("toastBanner");
+
+      /* ==========================================================================
+       * 4. MATHEMATICAL HELPERS
+       * ========================================================================== */
+      function gcd(a, b) {
+        let x = Math.abs(Math.round(a));
+        let y = Math.abs(Math.round(b));
+        while (y !== 0) {
+          const t = y;
+          y = x % y;
+          x = t;
+        }
+        return x;
+      }
+
+      function getPetalCount(n) {
+        return n % 2 === 1 ? n : 2 * n;
+      }
+
+      function computeMaurerPoints(n, d) {
+        const points = new Array(361);
+        const degToRad = Math.PI / 180;
+        for (let k = 0; k <= 360; k++) {
+          const theta = k * d * degToRad;
+          const r = Math.sin(n * theta);
+          points[k] = {
+            x: r * Math.cos(theta),
+            y: r * Math.sin(theta),
+            r: Math.abs(r)
+          };
+        }
+        return points;
+      }
+
+      /* ==========================================================================
+       * 5. HIGH-DPI CANVAS SETUP & RENDER ENGINE
+       * ========================================================================== */
+      let logicalSize = 600;
+
+      function resizeCanvas() {
+        const rect = canvasContainer.getBoundingClientRect();
+        logicalSize = Math.max(280, Math.min(rect.width, rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        render();
+      }
+
+      function render() {
+        const rect = canvasContainer.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = Math.min(w, h) * 0.43;
+
+        ctx.save();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.shadowBlur = 0;
+
+        // Background
+        ctx.fillStyle = state.theme === "dark" ? "#07080c" : "#f8fafc";
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle polar reference grid
+        ctx.strokeStyle = state.theme === "dark"
+          ? "rgba(148, 163, 184, 0.08)"
+          : "rgba(15, 23, 42, 0.07)";
+        ctx.lineWidth = 1;
+        for (let ring = 1; ring <= 4; ring++) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, (radius * ring) / 4, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(cx - radius, cy);
+        ctx.lineTo(cx + radius, cy);
+        ctx.moveTo(cx, cy - radius);
+        ctx.lineTo(cx, cy + radius);
+        ctx.stroke();
+
+        // Rotate whole figure smoothly when Hypnotic Evolution is active
+        ctx.translate(cx, cy);
+        ctx.rotate(state.rotationOffset);
+
+        const points = computeMaurerPoints(state.n, state.d);
+        const maxSegment = state.tracing ? Math.floor(state.traceProgress) : 360;
+
+        // LAYER 1: Maurer Polygonal Network (k = 0 .. maxSegment)
+        ctx.lineWidth = state.lineWidth;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        if (state.colorMode === "neon") {
+          ctx.globalCompositeOperation = state.theme === "dark" ? "lighter" : "source-over";
+          ctx.strokeStyle = state.theme === "dark"
+            ? `rgba(34, 211, 238, ${state.lineOpacity})`
+            : `rgba(2, 132, 199, ${state.lineOpacity})`;
+          ctx.shadowColor = state.theme === "dark" ? "#22d3ee" : "rgba(2, 132, 199, 0.35)";
+          ctx.shadowBlur = state.theme === "dark" ? 10 : 4;
+
+          ctx.beginPath();
+          for (let k = 0; k <= maxSegment; k++) {
+            const px = points[k].x * radius;
+            const py = points[k].y * radius;
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        } else if (state.colorMode === "rainbow") {
+          ctx.globalCompositeOperation = "source-over";
+          ctx.shadowBlur = 0;
+          for (let k = 0; k < maxSegment; k++) {
+            const p0 = points[k];
+            const p1 = points[k + 1];
+            ctx.strokeStyle = `hsla(${k}, 90%, ${state.theme === "dark" ? "60%" : "44%"}, ${state.lineOpacity})`;
+            ctx.beginPath();
+            ctx.moveTo(p0.x * radius, p0.y * radius);
+            ctx.lineTo(p1.x * radius, p1.y * radius);
+            ctx.stroke();
+          }
+        } else if (state.colorMode === "fire") {
+          ctx.globalCompositeOperation = state.theme === "dark" ? "lighter" : "source-over";
+          const grad = ctx.createRadialGradient(0, 0, radius * 0.04, 0, 0, radius);
+          grad.addColorStop(0, `rgba(254, 240, 138, ${Math.min(1, state.lineOpacity + 0.15)})`);
+          grad.addColorStop(0.5, `rgba(245, 158, 11, ${state.lineOpacity})`);
+          grad.addColorStop(1, `rgba(220, 38, 38, ${state.lineOpacity})`);
+
+          ctx.strokeStyle = grad;
+          ctx.shadowColor = "rgba(245, 158, 11, 0.55)";
+          ctx.shadowBlur = state.theme === "dark" ? 8 : 0;
+
+          ctx.beginPath();
+          for (let k = 0; k <= maxSegment; k++) {
+            const px = points[k].x * radius;
+            const py = points[k].y * radius;
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // Glowing tracer head while tracing step-by-step
+        if (state.tracing && maxSegment >= 0 && maxSegment <= 360) {
+          const head = points[maxSegment];
+          ctx.save();
+          ctx.globalCompositeOperation = "source-over";
+          ctx.fillStyle = "#ffffff";
+          ctx.shadowColor = "#f472b6";
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(head.x * radius, head.y * radius, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // LAYER 2: Smooth Polar Rhodonea Base Curve r = sin(n * theta)
+        if (state.showBaseRose) {
+          ctx.save();
+          ctx.globalCompositeOperation = "source-over";
+          ctx.lineWidth = Math.max(1.6, state.lineWidth + 0.75);
+
+          if (state.colorMode === "neon") {
+            ctx.strokeStyle = state.theme === "dark" ? "rgba(244, 114, 182, 0.85)" : "rgba(219, 39, 119, 0.82)";
+            ctx.shadowColor = "#f472b6";
+            ctx.shadowBlur = state.theme === "dark" ? 12 : 0;
+          } else if (state.colorMode === "rainbow") {
+            ctx.strokeStyle = state.theme === "dark" ? "rgba(255, 255, 255, 0.78)" : "rgba(15, 23, 42, 0.72)";
+            ctx.shadowBlur = 0;
+          } else {
+            ctx.strokeStyle = state.theme === "dark" ? "rgba(253, 224, 71, 0.88)" : "rgba(180, 83, 9, 0.85)";
+            ctx.shadowColor = "#fbbf24";
+            ctx.shadowBlur = state.theme === "dark" ? 10 : 0;
+          }
+
+          ctx.beginPath();
+          const steps = 720;
+          for (let i = 0; i <= steps; i++) {
+            const theta = (i / steps) * Math.PI * 2;
+            const r = Math.sin(state.n * theta);
+            const px = r * Math.cos(theta) * radius;
+            const py = r * Math.sin(theta) * radius;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      /* ==========================================================================
+       * 6. UI SYNCHRONIZATION & TRANSLATIONS
+       * ========================================================================== */
+      function updatePedagogicalHUD() {
+        const dict = I18N[state.lang];
+        const petals = getPetalCount(state.n);
+        liveParamsHud.textContent = `n = ${state.n} | d = ${Number(state.d).toFixed(1)}°`;
+        traceProgressHud.textContent = `k = ${Math.floor(state.traceProgress)} / 360`;
+
+        petalCountBadge.textContent = dict.petalsBadge(petals);
+        petalExplanation.textContent = state.n % 2 === 1
+          ? dict.petalsOdd(state.n)
+          : dict.petalsEven(state.n);
+
+        if (Number.isInteger(state.d)) {
+          const g = gcd(state.d, 360);
+          const uniqueVertices = 360 / g;
+          closureInfo.textContent = dict.closureText(g, uniqueVertices);
+        } else {
+          closureInfo.textContent = dict.closureDecimal;
+        }
+
+        statusDot.classList.toggle("running", state.hypnotic || state.tracing);
+      }
+
+      function applyTranslations() {
+        const dict = I18N[state.lang];
+        document.documentElement.lang = state.lang;
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (typeof dict[key] === "string") {
+            el.textContent = dict[key];
+          }
+        });
+
+        const themeText = document.getElementById("themeText");
+        const themeIcon = document.getElementById("themeIcon");
+        if (state.theme === "dark") {
+          themeText.textContent = dict.themeLight;
+          themeIcon.textContent = "☀️";
+        } else {
+          themeText.textContent = dict.themeDark;
+          themeIcon.textContent = "🌙";
+        }
+
+        traceBtnLabel.textContent = state.tracing ? dict.btnStopTrace : dict.btnTrace;
+        updatePedagogicalHUD();
+      }
+
+      function syncParameterInputs() {
+        paramNRange.value = String(state.n);
+        paramNInput.value = String(state.n);
+        paramDRange.value = String(Number(state.d).toFixed(1));
+        paramDInput.value = String(Number(state.d).toFixed(1));
+
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          const pn = Number(btn.dataset.n);
+          const pd = Number(btn.dataset.d);
+          const isMatch = pn === state.n && Math.abs(pd - state.d) < 0.05;
+          btn.classList.toggle("active", isMatch);
+        });
+
+        updatePedagogicalHUD();
+      }
+
+      function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toastBanner.classList.remove("show");
+        }, 2600);
+      }
+
+      /* ==========================================================================
+       * 7. ANIMATION LOOP (HYPNOTIC EVOLUTION & STEP-BY-STEP TRACE)
+       * ========================================================================== */
+      function animationLoop() {
+        let needsRender = false;
+
+        if (state.hypnotic) {
+          state.d += 0.02;
+          if (state.d > 359) state.d = 1;
+          state.rotationOffset = (state.rotationOffset + 0.0025) % (Math.PI * 2);
+          syncParameterInputs();
+          needsRender = true;
+        }
+
+        if (state.tracing) {
+          state.traceProgress += 1.5;
+          if (state.traceProgress >= 360) {
+            state.traceProgress = 360;
+            state.tracing = false;
+            traceBtnLabel.textContent = I18N[state.lang].btnTrace;
+          }
+          updatePedagogicalHUD();
+          needsRender = true;
+        }
+
+        if (needsRender) {
+          render();
+        }
+
+        if (state.hypnotic || state.tracing) {
+          state.rafId = requestAnimationFrame(animationLoop);
+        } else {
+          state.rafId = null;
+        }
+      }
+
+      function ensureLoopRunning() {
+        if (!state.rafId && (state.hypnotic || state.tracing)) {
+          state.rafId = requestAnimationFrame(animationLoop);
+        }
+      }
+
+      /* ==========================================================================
+       * 8. EVENT LISTENERS
+       * ========================================================================== */
+      function setN(val) {
+        const parsed = Math.max(1, Math.min(20, Math.round(Number(val) || 1)));
+        state.n = parsed;
+        syncParameterInputs();
+        render();
+      }
+
+      function setD(val) {
+        const num = Number(val);
+        const clamped = Math.max(1, Math.min(359, Number.isFinite(num) ? num : 1));
+        state.d = Math.round(clamped * 10) / 10;
+        syncParameterInputs();
+        render();
+      }
+
+      paramNRange.addEventListener("input", (e) => setN(e.target.value));
+      paramNInput.addEventListener("change", (e) => setN(e.target.value));
+
+      paramDRange.addEventListener("input", (e) => setD(e.target.value));
+      paramDInput.addEventListener("change", (e) => setD(e.target.value));
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.n = Number(btn.dataset.n);
+          state.d = Number(btn.dataset.d);
+          state.rotationOffset = 0;
+          syncParameterInputs();
+          render();
+        });
+      });
+
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.colorMode = btn.dataset.mode;
+          render();
+        });
+      });
+
+      showBaseRoseCheckbox.addEventListener("change", (e) => {
+        state.showBaseRose = e.target.checked;
+        render();
+      });
+
+      lineWidthRange.addEventListener("input", (e) => {
+        state.lineWidth = Number(e.target.value);
+        widthValLabel.textContent = `${state.lineWidth.toFixed(1)}px`;
+        render();
+      });
+
+      lineOpacityRange.addEventListener("input", (e) => {
+        state.lineOpacity = Number(e.target.value);
+        opacityValLabel.textContent = `${Math.round(state.lineOpacity * 100)}%`;
+        render();
+      });
+
+      hypnoticToggle.addEventListener("change", (e) => {
+        state.hypnotic = e.target.checked;
+        updatePedagogicalHUD();
+        if (state.hypnotic) {
+          ensureLoopRunning();
+        }
+      });
+
+      traceBtn.addEventListener("click", () => {
+        if (state.tracing) {
+          state.tracing = false;
+          state.traceProgress = 360;
+          traceBtnLabel.textContent = I18N[state.lang].btnTrace;
+          updatePedagogicalHUD();
+          render();
+        } else {
+          state.tracing = true;
+          state.traceProgress = 0;
+          traceBtnLabel.textContent = I18N[state.lang].btnStopTrace;
+          updatePedagogicalHUD();
+          ensureLoopRunning();
+        }
+      });
+
+      exportBtn.addEventListener("click", () => {
+        const link = document.createElement("a");
+        const dStr = String(state.d).replace(".", "_");
+        link.download = `maurer-rose-n${state.n}-d${dStr}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast(I18N[state.lang].toastExported);
+      });
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.lang = btn.dataset.lang;
+          applyTranslations();
+        });
+      });
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", state.theme);
+        applyTranslations();
+        render();
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      /* ==========================================================================
+       * 9. BOOTSTRAP
+       * ========================================================================== */
+      syncParameterInputs();
+      applyTranslations();
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>
