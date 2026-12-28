@@ -15,4 +15,4 @@ Laboratoire interactif de roses de Maurer avec reseau polygonal a 361 sommets, c
 
 ## Referencia cientifica / Reference / Reference
 - Maurer, P. M. (1987). "A Rose is a Rose...". *The American Mathematical Monthly*, 94(7), 631-645. DOI: 10.2307/2322215 (JSTOR 2322215).
-- Firma / Footer: MagoPredator SPAIN — https://dev.to/magopredator
+- MagoPredator SPAIN — https://dev.to/magopredator
